@@ -71,6 +71,18 @@ export function obtenerJugadoresEnCampo(modalidad) {
   return JUGADORES_EN_CAMPO[modalidad] ?? 0
 }
 
+export function codigoModalidad(modalidad) {
+  if (modalidad === MODALIDAD_FUTBOL_11) return 'F11'
+  if (modalidad === MODALIDAD_FUTBOL_7) return 'F7'
+  if (modalidad === MODALIDAD_FUTSAL) return 'Sala'
+  return '—'
+}
+
+export function formatoEnfrentamiento(modalidad) {
+  const jugadores = obtenerJugadoresEnCampo(modalidad)
+  return jugadores ? `${jugadores}v${jugadores}` : '—'
+}
+
 export function obtenerPosiciones(modalidad) {
   return POSICIONES_POR_MODALIDAD[modalidad] ?? []
 }

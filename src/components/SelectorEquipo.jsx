@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
-import { CATEGORIAS } from '../constants/football'
+import {
+  CATEGORIAS,
+  codigoModalidad,
+  formatoEnfrentamiento,
+} from '../constants/football'
 import { useEquipo } from '../context/EquipoContext'
 
 function temporadaActual() {
@@ -32,6 +36,7 @@ export default function SelectorEquipo() {
   const [errorBorrado, setErrorBorrado] = useState(null)
 
   const limiteAlcanzado = totalEquipos >= limiteEquipos
+  const huecosLibres = Math.max(0, limiteEquipos - totalEquipos)
   const modalAbierto = mostrarNuevo || equipoPorBorrar !== null
 
   useEffect(() => {
@@ -107,85 +112,144 @@ export default function SelectorEquipo() {
     }
   }
 
+  const subEtiqueta = equipoActivo
+    ? `(${equipoActivo.categoria} • ${formatoEnfrentamiento(equipoActivo.modalidad)})`
+    : 'Selecciona o crea un equipo'
+
   return (
-    <div className="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
+    <div className="d-flex flex-wrap align-items-center gap-2">
       {cargando ? (
         <span className="badge text-bg-secondary">Cargando equipos…</span>
       ) : (
         <div className="dropdown">
           <button
-            className="btn btn-outline-warning btn-sm d-flex align-items-center gap-2"
+            className="btn mh-selector dropdown-toggle"
             type="button"
             data-bs-toggle="dropdown"
             aria-expanded={false}
           >
-            <i className="bi bi-shield-fill" aria-hidden="true" />
-            <span className="text-truncate" style={{ maxWidth: '11rem' }}>
-              {equipoActivo?.nombre ?? 'Sin equipo'}
+            <i className="bi bi-shield-fill mh-selector-escudo fs-5" aria-hidden="true" />
+            <span className="d-flex flex-column lh-sm text-start">
+              <span className="fw-semibold text-truncate" style={{ maxWidth: '11rem' }}>
+                {equipoActivo?.nombre ?? 'Sin equipo'}
+              </span>
+              <span className="mh-selector-sub text-truncate" style={{ maxWidth: '11rem' }}>
+                {subEtiqueta}
+              </span>
             </span>
           </button>
-          <ul className="dropdown-menu dropdown-menu-end dropdown-menu-dark">
-            {equipos.length === 0 ? (
-              <li className="dropdown-item-text small">
+
+          <ul className="dropdown-menu dropdown-menu-end mh-dropdown shadow">
+            <li className="mh-dropdown-titulo">
+              Cambiar equipo ({totalEquipos}/{limiteEquipos})
+            </li>
+
+            {equipos.length === 0 && (
+              <li className="dropdown-item-text small text-secondary">
                 Todavía no hay equipos
               </li>
-            ) : (
-              equipos.map((equipo) => (
+            )}
+
+            {equipos.map((equipo) => {
+              const activo = equipo.id === equipoActivo?.id
+              return (
                 <li key={equipo.id}>
                   <button
                     type="button"
-                    className={`dropdown-item d-flex justify-content-between align-items-center gap-3 ${
-                      equipo.id === equipoActivo?.id ? 'active' : ''
-                    }`}
+                    className={`dropdown-item mh-item-equipo ${activo ? 'mh-item-activo' : ''}`}
                     onClick={() => cambiarEquipoActivo(equipo.id)}
                   >
-                    <span>{equipo.nombre}</span>
-                    <small>{equipo.categoria}</small>
+                    <i
+                      className={`bi ${activo ? 'bi-shield-fill' : 'bi-shield'}`}
+                      aria-hidden="true"
+                    />
+                    <span className="d-flex flex-column gap-1">
+                      <span className="fw-semibold">{equipo.nombre}</span>
+                      <span className="d-flex gap-1 flex-wrap">
+                        <span className="badge mh-badge-suave">{equipo.categoria}</span>
+                        <span className="badge mh-badge-suave">
+                          {codigoModalidad(equipo.modalidad)} – {formatoEnfrentamiento(equipo.modalidad)}
+                        </span>
+                      </span>
+                    </span>
+                    {activo && (
+                      <span className="ms-auto d-flex align-items-center gap-1 fw-semibold">
+                        <i className="bi bi-check2-circle" aria-hidden="true" />
+                        Activo
+                      </span>
+                    )}
                   </button>
                 </li>
-              ))
+              )
+            })}
+
+            {huecosLibres > 0 && (
+              <li className="dropdown-item disabled mh-item-vacio">
+                <i className="bi bi-shield me-2" aria-hidden="true" />
+                (Vacío – disponible)
+              </li>
             )}
+
+            <li>
+              <hr className="dropdown-divider" />
+            </li>
+            <li>
+              <button
+                type="button"
+                className="dropdown-item mh-item-crear"
+                onClick={abrirNuevoEquipo}
+                disabled={limiteAlcanzado || cargando}
+                title={
+                  limiteAlcanzado
+                    ? `Límite máximo de ${limiteEquipos} equipos alcanzado`
+                    : 'Crear un nuevo equipo'
+                }
+              >
+                + Crear nuevo equipo ({totalEquipos}/{limiteEquipos})
+              </button>
+            </li>
             {equipoActivo && (
-              <>
-                <li>
-                  <hr className="dropdown-divider" />
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    className="dropdown-item text-danger"
-                    onClick={pedirBorrado}
-                  >
-                    <i className="bi bi-trash me-2" aria-hidden="true" />
-                    Eliminar equipo activo
-                  </button>
-                </li>
-              </>
+              <li>
+                <button
+                  type="button"
+                  className="dropdown-item text-danger"
+                  onClick={pedirBorrado}
+                >
+                  <i className="bi bi-trash me-2" aria-hidden="true" />
+                  Eliminar equipo activo
+                </button>
+              </li>
             )}
           </ul>
         </div>
       )}
 
       <span
-        className="badge text-bg-warning"
+        className="badge mh-contador"
         title={`Equipos creados: ${totalEquipos} de un máximo de ${limiteEquipos}`}
       >
-        {totalEquipos} / {limiteEquipos}
+        {totalEquipos} / {limiteEquipos} equipos
       </span>
 
       <button
         type="button"
-        className="btn btn-warning btn-sm fw-semibold"
+        className="btn mh-btn-amarillo btn-sm"
         onClick={abrirNuevoEquipo}
         disabled={limiteAlcanzado || cargando}
-        title={
-          limiteAlcanzado
-            ? `Límite máximo de ${limiteEquipos} equipos alcanzado`
-            : 'Crear un nuevo equipo'
-        }
       >
         <i className="bi bi-plus-lg me-1" aria-hidden="true" />
         Nuevo Equipo
+      </button>
+
+      <button
+        type="button"
+        className="btn mh-btn-rojo btn-sm"
+        onClick={pedirBorrado}
+        disabled={!equipoActivo}
+        title="Eliminar equipo activo (con confirmación)"
+      >
+        <i className="bi bi-trash-fill" aria-hidden="true" />
+        <span className="visually-hidden">Eliminar equipo activo</span>
       </button>
 
       {mostrarNuevo && (
@@ -202,14 +266,14 @@ export default function SelectorEquipo() {
                 <div className="modal-header">
                   <h2 className="modal-title h5" id="tituloNuevoEquipo">
                     <i
-                      className="bi bi-plus-circle me-2 text-warning"
+                      className="bi bi-plus-circle me-2 mh-logo-amarillo"
                       aria-hidden="true"
                     />
                     Nuevo equipo
                   </h2>
                   <button
                     type="button"
-                    className="btn-close btn-close-white"
+                    className="btn-close"
                     aria-label="Cerrar"
                     onClick={cerrarNuevoEquipo}
                   />
@@ -269,8 +333,7 @@ export default function SelectorEquipo() {
                         ))}
                       </select>
                       <div className="form-text">
-                        La modalidad se asigna automáticamente según la
-                        categoría.
+                        La modalidad se asigna automáticamente según la categoría.
                       </div>
                     </div>
                   </div>
@@ -285,7 +348,7 @@ export default function SelectorEquipo() {
                     </button>
                     <button
                       type="submit"
-                      className="btn btn-warning fw-semibold"
+                      className="btn mh-btn-amarillo"
                       disabled={guardando}
                     >
                       {guardando ? (
@@ -306,10 +369,7 @@ export default function SelectorEquipo() {
               </div>
             </div>
           </div>
-          <div
-            className="modal-backdrop fade show"
-            onClick={cerrarNuevoEquipo}
-          />
+          <div className="modal-backdrop fade show" onClick={cerrarNuevoEquipo} />
         </>
       )}
 
@@ -334,7 +394,7 @@ export default function SelectorEquipo() {
                   </h2>
                   <button
                     type="button"
-                    className="btn-close btn-close-white"
+                    className="btn-close"
                     aria-label="Cerrar"
                     onClick={cerrarBorrado}
                     disabled={borrando}
@@ -347,12 +407,12 @@ export default function SelectorEquipo() {
                     </div>
                   )}
                   <p>
-                    ¿Seguro que quieres eliminar el equipo{' '}
-                    <strong>«{equipoPorBorrar.nombre}»</strong>? Se borrarán
-                    también su plantilla, sus entrenamientos y sus partidos.
+                    ¿Seguro que quieres eliminar <strong>«{equipoPorBorrar.nombre}»</strong>?
+                    Se borrarán sus datos permanentemente.
                   </p>
                   <p className="text-secondary small mb-0">
-                    Esta acción no se puede deshacer.
+                    También se perderán su plantilla, sus entrenamientos y sus
+                    partidos. Esta acción no se puede deshacer.
                   </p>
                 </div>
                 <div className="modal-footer">
@@ -366,7 +426,7 @@ export default function SelectorEquipo() {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="btn mh-btn-rojo"
                     onClick={confirmarBorrado}
                     disabled={borrando}
                   >
@@ -380,7 +440,7 @@ export default function SelectorEquipo() {
                         Eliminando…
                       </>
                     ) : (
-                      'Eliminar'
+                      'Sí, eliminar'
                     )}
                   </button>
                 </div>
