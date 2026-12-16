@@ -1,121 +1,89 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Shield, TriangleAlert } from 'lucide-react'
+import { EquipoProvider, useEquipo } from './context/EquipoContext'
 
-function App() {
-  const [count, setCount] = useState(0)
+function ContenidoAplicacion() {
+  const { equipos, equipoActivo, totalEquipos, limiteEquipos, cargando, error } =
+    useEquipo()
+
+  if (cargando) {
+    return (
+      <div className="d-flex flex-column justify-content-center align-items-center min-vh-100 gap-3">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Cargando equipos…</span>
+        </div>
+        <p className="text-secondary mb-0">Cargando equipos…</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="container py-5" style={{ maxWidth: '640px' }}>
+        <div
+          className="alert alert-danger d-flex align-items-start gap-2"
+          role="alert"
+        >
+          <TriangleAlert size={20} className="flex-shrink-0 mt-1" />
+          <div>
+            <h2 className="alert-heading h5 mb-1">
+              No se pudieron cargar los equipos
+            </h2>
+            <p className="mb-0">{error}</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+    <div className="container py-4" style={{ maxWidth: '720px' }}>
+      <header className="d-flex align-items-center gap-2 mb-4">
+        <Shield size={28} className="text-primary" />
+        <h1 className="h3 mb-0">misterHub</h1>
+      </header>
+      <div className="card mb-3">
+        <div className="card-body">
+          <h2 className="h6 card-title">Equipos</h2>
+          <p className="mb-2">
+            {totalEquipos} de {limiteEquipos} equipos creados
           </p>
+          {equipos.length === 0 ? (
+            <p className="text-secondary mb-0">
+              Todavía no hay equipos. Crea el primero para empezar.
+            </p>
+          ) : (
+            <ul className="list-group list-group-flush">
+              {equipos.map((equipo) => (
+                <li
+                  key={equipo.id}
+                  className={`list-group-item d-flex justify-content-between align-items-center ${
+                    equipo.id === equipoActivo?.id ? 'active' : ''
+                  }`}
+                >
+                  <span>{equipo.nombre}</span>
+                  <small>
+                    {equipo.categoria} · {equipo.modalidad}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </div>
+      {equipoActivo && (
+        <p className="text-secondary small mb-0">
+          Equipo activo: <strong>{equipoActivo.nombre}</strong>
+        </p>
+      )}
+    </div>
+  )
+}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+function App() {
+  return (
+    <EquipoProvider>
+      <ContenidoAplicacion />
+    </EquipoProvider>
   )
 }
 
