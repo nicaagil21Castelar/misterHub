@@ -16,7 +16,20 @@ import {
 export const COLECCION_EQUIPOS = 'equipos'
 export const LIMITE_EQUIPOS = 10
 
-function normalizarEquipo({ nombre, categoria, modalidad, division, escudo }) {
+function temporadaPorDefecto() {
+  const fecha = new Date()
+  const ano = fecha.getMonth() >= 6 ? fecha.getFullYear() : fecha.getFullYear() - 1
+  return `${ano}/${ano + 1}`
+}
+
+function normalizarEquipo({
+  nombre,
+  temporada,
+  categoria,
+  modalidad,
+  division,
+  escudo,
+}) {
   const nombreFinal = String(nombre ?? '').trim()
   if (!nombreFinal) {
     throw new Error('El nombre del equipo es obligatorio')
@@ -28,6 +41,7 @@ function normalizarEquipo({ nombre, categoria, modalidad, division, escudo }) {
   }
   return {
     nombre: nombreFinal,
+    temporada: String(temporada ?? '').trim() || temporadaPorDefecto(),
     categoria,
     modalidad,
     division: DIVISIONES.includes(division) ? division : DIVISIONES[0],
