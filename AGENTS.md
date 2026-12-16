@@ -24,3 +24,15 @@
   3. Planificador de entrenamientos (manual y asistido por IA mediante API externa).
   4. Pizarra de alineaciones con caras sobre campo proporcional (F11, F7, Futsal) y gestión de suplentes.
   5. Estadísticas de partido y acumulados de temporada.
+
+## 4. Agentes del proyecto
+- **@datos:** Gestiona Firebase Firestore, el `EquipoContext`, el límite de 10 equipos y los cálculos de estadísticas.
+- **@interfaz:** Construye páginas, la pizarra de alineaciones con caras y los componentes UI con Bootstrap 5.
+- **@ia-mister:** Implementa la generación de entrenamientos con APIs de IA (NVIDIA/DeepSeek) y sesiones manuales.
+- **@auditor:** Audita errores de compilación, seguridad de claves, imports y reglas antes de hacer commit.
+
+## 5. Registro obligatorio de prompts
+- **Antes de cada commit**, el agente que ejecute la tarea debe guardar en `prompts/` un archivo `.md` numerado secuencialmente (`02-...`, `03-...`, etc., tras el `01-setup-inicial.md` existente) con:
+  1. El prompt exacto que se ha ejecutado.
+  2. Un resumen de los cambios realizados (archivos creados/modificados y su motivo).
+- Ningún commit debe incluir cambios sin su archivo de prompt correspondiente en `prompts/`.
